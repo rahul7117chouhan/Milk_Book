@@ -1,0 +1,1167 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<meta name="theme-color" content="#1558ad">
+<link rel="manifest" href="manifest.webmanifest">
+<script src="vendor-config.js"></script>
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Milk Book">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<title>Milk Book</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🥛%3C/text%3E%3C/svg%3E">
+<style>
+:root{
+  --bg:#f2f8ff; --card:#fff; --ink:#1c2a39; --muted:#667789; --line:#dfeaf6;
+  --brand:#1c6fd1; --brand-d:#1558ad; --sky:#e6f1ff; --cream:#fff6e0;
+  --good:#15a047; --bad:#dc2626; --warn:#d97706;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);padding-bottom:110px}
+.wrap{max-width:720px;margin:0 auto;padding:12px}
+h1,h2,h3{margin:0}
+h3{font-size:16px}
+
+/* ---- header: milk-splash look ---- */
+.topbar{background:linear-gradient(135deg,#1558ad,#3d8ef2);color:#fff;padding:12px 16px 20px;position:sticky;top:0;z-index:5;border-radius:0 0 26px 26px;overflow:hidden;box-shadow:0 4px 14px rgba(21,88,173,.25)}
+.topbar:before,.topbar:after{content:"";position:absolute;border-radius:50%;background:rgba(255,255,255,.13);pointer-events:none}
+.topbar:before{width:130px;height:130px;right:-30px;top:-55px}
+.topbar:after{width:70px;height:70px;left:42%;bottom:-40px}
+.topbar .wrap{padding:0;display:flex;justify-content:space-between;align-items:center;position:relative;z-index:1}
+.topbar h1{font-size:19px}
+.topbar .small{opacity:.88}
+#hdr{position:relative}
+.topadd{background:#fff;color:var(--brand);padding:8px 12px;font-size:14px;white-space:nowrap}
+.topadd:active{background:var(--sky)}
+
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px;margin-bottom:10px;box-shadow:0 1px 3px rgba(21,88,173,.06)}
+.row{display:flex;gap:8px;align-items:center}
+.between{justify-content:space-between}
+.grow{flex:1;min-width:0}
+.muted{color:var(--muted);font-size:13px}
+.small{font-size:12px}
+.good{color:var(--good)} .bad{color:var(--bad)} .warn{color:var(--warn)}
+button{font:inherit;border:0;border-radius:12px;padding:10px 14px;background:var(--brand);color:#fff;font-weight:600;cursor:pointer}
+button:active{background:var(--brand-d)}
+button:disabled{cursor:not-allowed}
+button.ghost{background:var(--sky);color:var(--brand)}
+button.danger{background:#fde8e8;color:var(--bad)}
+button.wa{background:#25d366;color:#fff}
+button.sm{padding:6px 10px;font-size:13px}
+input,select,textarea{font:inherit;padding:10px;border:1px solid var(--line);border-radius:12px;background:#fff;width:100%;color:var(--ink)}
+input:focus,select:focus{outline:2px solid #9cc8ff;border-color:#9cc8ff}
+label{display:block;font-size:13px;color:var(--muted);margin:10px 0 4px}
+
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:10px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px 12px}
+.stat b{display:block;font-size:20px;margin-top:2px}
+.stat span{font-size:12px;color:var(--muted)}
+.stat.wide{grid-column:span 2}
+.hero{background:linear-gradient(135deg,#fff6e0,#ffe7b0);border-color:#f5d78e;color:#6b4300;text-align:center;padding:16px}
+.hero b{display:block;font-size:30px;margin:2px 0}
+.milkcard{background:linear-gradient(135deg,#fff,#eaf4ff)}
+.warnbox{background:#fff8e6;border-color:#f5d78e}
+.bar{height:9px;background:#dbe9fb;border-radius:99px;overflow:hidden;margin-top:6px}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,#58a6ff,#1c6fd1);border-radius:99px;transition:width .3s}
+
+.av{width:42px;height:42px;border-radius:50%;background:linear-gradient(135deg,#d8ebff,#fff);border:2px solid #bcdcff;color:var(--brand);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:18px;flex:none}
+.cust{padding:10px 12px}
+.cust.paused{background:#fffaf0;border-style:dashed}
+.cust .name{font-weight:700;font-size:16px;cursor:pointer}
+.slots{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.slot{border-radius:14px;padding:8px}
+.slot.m{background:#fff6dc}
+.slot.e{background:#e9eeff}
+.slot .lbl{font-size:12px;color:var(--muted);margin-bottom:4px;font-weight:600}
+.step{display:flex;align-items:center;gap:4px}
+.step button{padding:0;width:38px;height:42px;font-size:20px;background:#fff;color:var(--brand);border:1px solid var(--line)}
+.step input{text-align:center;padding:10px 2px;font-weight:700;font-size:17px;min-width:0}
+
+.nav{position:sticky;top:0;background:#fff;border-bottom:1px solid var(--line);display:flex;z-index:6;box-shadow:0 2px 10px rgba(21,88,173,.08)}
+.nav button{flex:1;background:none;color:var(--muted);border-radius:0;padding:8px 2px;font-size:11px;display:flex;flex-direction:column;align-items:center;gap:2px}
+.nav button .ic{font-size:20px}
+.nav button.on{color:var(--brand);background:var(--sky);box-shadow:inset 0 -3px 0 var(--brand)}
+.overlay{position:fixed;inset:0;background:var(--bg);z-index:20;overflow:auto;padding-bottom:110px}
+.modalbg{position:fixed;inset:0;background:rgba(10,30,60,.5);z-index:30;display:flex;align-items:center;justify-content:center;padding:14px}
+.modal{background:#fff;width:100%;max-width:560px;border-radius:22px;padding:16px;max-height:82vh;overflow:auto}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:6px 4px;border-bottom:1px solid var(--line);text-align:center}
+th{font-size:12px;color:var(--muted);font-weight:600}
+td:first-child,th:first-child{text-align:left}
+td input{padding:6px 2px;text-align:center;width:62px;font-size:14px}
+tr.sun td:first-child{color:var(--bad)}
+.badge{display:inline-block;padding:2px 8px;border-radius:99px;font-size:12px;font-weight:600}
+.badge.due{background:#fde8e8;color:var(--bad)} .badge.ok{background:#e0f7e9;color:var(--good)} .badge.pause{background:#fff0d6;color:var(--warn)}
+.toast{position:fixed;left:50%;top:135px;transform:translateX(-50%);background:#1b2430;color:#fff;padding:10px 16px;border-radius:99px;font-size:14px;z-index:200;opacity:0;transition:.25s;pointer-events:none}
+.toast.show{opacity:1}
+.empty{text-align:center;color:var(--muted);padding:26px 10px}
+.empty .big{font-size:46px;display:block;margin-bottom:6px}
+.grab{cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;font-size:22px;line-height:1;padding:6px 8px 6px 0;color:var(--muted)}
+.cust.dragging{position:relative;z-index:10;box-shadow:0 8px 22px rgba(0,0,0,.25);border-color:var(--brand)}
+body.noselect{user-select:none;-webkit-user-select:none}
+.seq{color:var(--muted);font-weight:600}
+.sec{margin:14px 2px 6px;font-weight:700;color:var(--brand-d)}
+.lock{position:fixed;inset:0;z-index:100;background:linear-gradient(160deg,#1558ad,#3d8ef2 60%,#9cc8ff);overflow:auto;display:none;padding:18px 18px 110px}
+.lock .box{max-width:460px;margin:24px auto;background:#fff;border-radius:22px;padding:20px;box-shadow:0 10px 40px rgba(0,0,0,.25)}
+.lock h2{font-size:22px;margin:4px 0 6px}
+.payinfo{background:var(--cream);border:1px solid #f5d78e;border-radius:14px;padding:10px 12px;margin:12px 0;font-size:14px;color:#5a3a00}
+.payinfo p{margin:4px 0}
+.install{background:linear-gradient(135deg,#e6f1ff,#fff)}
+.chk{display:flex;gap:10px;align-items:flex-start;color:var(--ink)!important;font-size:14px;margin:12px 0 4px;background:var(--sky);padding:10px;border-radius:12px}
+.chk input{width:22px;height:22px;flex:none;margin-top:2px}
+.chk small{color:var(--muted)}
+.hide-print{}
+@media print{
+  body{background:#fff;padding:0}
+  .topbar,.nav,.hide-print,.toast{display:none!important}
+  #app{display:none}
+  .overlay{position:static;overflow:visible}
+  .topbar{display:none}
+  td input{border:0;background:none}
+}
+</style>
+</head>
+<body>
+<div class="topbar" id="hdr"><div class="wrap"><div><h1 id="biz">🥛 Milk Book</h1><span class="small" id="topdate"></span></div><button class="topadd" data-act="addcust">＋ New customer</button></div></div>
+<div class="nav hide-print" id="nav">
+  <button data-tab="today"><span class="ic">📝</span>Entry</button>
+  <button data-tab="customers"><span class="ic">👥</span>Customers</button>
+  <button data-tab="dues"><span class="ic">💰</span>Dues</button>
+  <button data-tab="summary"><span class="ic">📊</span>Report</button>
+  <button data-tab="settings"><span class="ic">⚙️</span>Settings</button>
+</div>
+<div class="wrap" id="app"></div>
+<div id="detail"></div>
+<div id="modal"></div>
+<div class="lock" id="lock"></div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* VENDOR SETTINGS: price, WhatsApp, UPI and trial length live in vendor-config.js (edit that small file, not this one).
+   The public key below checks activation keys; it matches your private licence generator. Do not change it. */
+const VENDOR = Object.assign(
+  { appName:'Milk Book', trialDays:14, price:'₹3,999 one-time', amount:3999, whatsapp:'', upi:'', qr:'qr.png' },
+  window.VENDOR_CONFIG || {},
+  { publicKey: {"kty":"EC","x":"3y_oZzSg4ZZms9jP2s4kgx5MfeASGHh-u0VGd3OgJAY","y":"4VrK4V4UsF_AtCzQW6UQUcOVS9dW3HEc9JObxXVYeAo","crv":"P-256"} }
+);
+
+/* ========= Data ========= */
+const KEY = 'milkbook_v1';
+function defaults(){
+  return {settings:{business:'My Dairy',price:60,currency:'₹',cc:'91',cost:0,lastBackup:0,eveningHour:16,twoTypes:false,cycle:'month'},
+    priceHistory:[{from:'2000-01-01',price:60}],
+    customers:[],entries:{},payments:[],extras:[],purchases:{},expenses:[],autoState:{}};
+}
+function migrate(d){
+  d.settings = Object.assign(defaults().settings, d.settings||{});
+  d.entries = d.entries||{}; d.purchases = d.purchases||{}; d.autoState = d.autoState||{};
+  d.payments = d.payments||[]; d.extras = d.extras||[]; d.expenses = d.expenses||[];
+  if(!Array.isArray(d.priceHistory) || !d.priceHistory.length) d.priceHistory=[{from:'2000-01-01',price:+d.settings.price||0}];
+  return d;
+}
+function load(){
+  try{ const d = JSON.parse(localStorage.getItem(KEY)); if(d && d.customers) return migrate(d); }catch(e){}
+  return defaults();
+}
+let S = load();
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){ toast('Could not save! Storage is full or blocked.'); } }
+
+/* ========= Helpers ========= */
+const $ = s => document.querySelector(s);
+const p2 = n => String(n).padStart(2,'0');
+const ds = d => d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate());
+const today = () => ds(new Date());
+const uid = () => Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const esc = s => String(s==null?'':s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const r2 = n => Math.round(n*100)/100;
+const fmtL = n => r2(n||0).toString();
+const money = n => S.settings.currency + r2(n||0).toLocaleString('en-IN',{maximumFractionDigits:2});
+const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+const monthName = ym => { const [y,m]=ym.split('-'); return MONTHS[+m-1]+' '+y; };
+const ymOf = d => d.slice(0,7);
+const shiftMonth = (ym,k) => { const [y,m]=ym.split('-').map(Number); const d=new Date(y,m-1+k,1); return d.getFullYear()+'-'+p2(d.getMonth()+1); };
+const shiftDay = (d,k) => { const [y,m,dd]=d.split('-').map(Number); return ds(new Date(y,m-1,dd+k)); };
+const nice = d => { const [y,m,dd]=d.split('-').map(Number); return new Date(y,m-1,dd).toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'short',year:'numeric'}); };
+const getCust = id => S.customers.find(c=>c.id===id);
+const initial = n => ((n||'').trim()[0]||'?').toUpperCase();
+let toastT;
+function toast(msg){ const t=$('#toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(toastT); toastT=setTimeout(()=>t.classList.remove('show'),1900); }
+
+const ui = { tab:'today', date:today(), month:ymOf(today()), q:'', detail:null, dmonth:ymOf(today()), dper:0, bulkp:'', sent:{} };
+
+/* ========= Prices (with history) ========= */
+function defPriceOn(date,type){ let h0=S.priceHistory[0]; for(const h of S.priceHistory){ if(h.from<=date) h0=h; }
+  return +((type==='b' && h0.bprice!=null && h0.bprice!=='') ? h0.bprice : h0.price); }
+const typeOf = c => (S.settings.twoTypes && c && c.milk==='buffalo') ? 'b' : 'c';
+function priceOn(c,date){ return (c && c.price!=null && c.price!=='') ? +c.price : defPriceOn(date,typeOf(c)); }
+const shopPriceText = date => S.settings.twoTypes ? '🐄 '+money(defPriceOn(date,'c'))+' · 🐃 '+money(defPriceOn(date,'b')) : money(defPriceOn(date));
+
+/* ========= Billing cycle: month / 15 days / 10 days / 7 days (periods inside each calendar month) ========= */
+const daysIn = ym => new Date(+ym.slice(0,4), +ym.slice(5), 0).getDate();
+function periods(ym,cy){
+  cy=cy||S.settings.cycle||'month'; const n=daysIn(ym);
+  const k={'month':1,'15':2,'10':3,'7':4}[cy]||1, len={'15':15,'10':10,'7':7}[cy]||n, out=[];
+  for(let i=0;i<k;i++){ const s=i*len+1, e=(i===k-1)?n:(i+1)*len; out.push([s,e]); }
+  return out;
+}
+function rangeOf(ym,i){
+  const ps=periods(ym); i=Math.max(0,Math.min(i||0,ps.length-1)); const [a,b]=ps[i];
+  return {ym,i,n:ps.length,start:ym+'-'+p2(a),end:ym+'-'+p2(b),
+    label: ps.length===1 ? monthName(ym) : a+'–'+b+' '+MONTHS[+ym.slice(5)-1]+' '+ym.slice(0,4)};
+}
+function idxOfDay(ym,day){ const ps=periods(ym); for(let i=0;i<ps.length;i++){ if(day>=ps[i][0] && day<=ps[i][1]) return i; } return 0; }
+const detailRange = () => rangeOf(ui.dmonth, ui.dper);
+
+/* ========= Entries ========= */
+function getQ(date,cid,slot){ const v = S.entries[date] && S.entries[date][cid] && S.entries[date][cid][slot]; return v==null?null:v; }
+function setQ(date,cid,slot,val,ns){
+  if(val===null || val===undefined || val===''){
+    if(S.entries[date] && S.entries[date][cid]){
+      delete S.entries[date][cid][slot];
+      if(!Object.keys(S.entries[date][cid]).length) delete S.entries[date][cid];
+      if(!Object.keys(S.entries[date]).length) delete S.entries[date];
+    }
+  } else {
+    S.entries[date] = S.entries[date] || {};
+    S.entries[date][cid] = S.entries[date][cid] || {};
+    S.entries[date][cid][slot] = Math.max(0, r2(+val));
+  }
+  if(!ns) save();
+}
+const dayLiters = (date,cid) => (getQ(date,cid,'m')||0)+(getQ(date,cid,'e')||0);
+const isPaused = (c,d) => !!(c.pauseFrom && c.pauseFrom<=d && (!c.pauseTo || d<=c.pauseTo));
+
+/* ========= Auto entry: the usual milk is added every day by itself ========= */
+/* Progress per customer is remembered in S.autoState = {date, slots done}. A day is filled once and never again,
+   so a box you edit or clear yourself is never overwritten. Paused and stopped customers are skipped. */
+function autoFillAll(){
+  const now=new Date(), T=ds(now), eveningDue=now.getHours() >= (+S.settings.eveningHour||16);
+  let changed=false;
+  S.customers.forEach(c=>{
+    if(!c.auto){ if(S.autoState[c.id]){ delete S.autoState[c.id]; changed=true; } return; }
+    const prev=JSON.stringify(S.autoState[c.id]||null), floor=shiftDay(T,-400);
+    let st=S.autoState[c.id] || {d:shiftDay(c.autoFrom||T,-1), s:'me'};
+    if(st.d<floor) st={d:floor,s:'me'};
+    const startD=st.d, startS=st.s;
+    for(let D=startD; D<=T; D=shiftDay(D,1)){
+      const want = D<T ? 'me' : (eveningDue ? 'me' : 'm');
+      const have = D===startD ? startS : '';
+      ['m','e'].forEach(slot=>{
+        if(!want.includes(slot) || have.includes(slot)) return;
+        if(c.active!==false && !isPaused(c,D) && getQ(D,c.id,slot)==null){
+          const q = slot==='m' ? c.mq : c.eq;
+          if(q>0){ setQ(D,c.id,slot,q,true); changed=true; }
+        }
+      });
+      st={d:D, s:['m','e'].filter(x=>(want+have).includes(x)).join('')};
+    }
+    S.autoState[c.id]=st;
+    if(JSON.stringify(st)!==prev) changed=true;
+  });
+  if(changed) save();
+  return changed;
+}
+
+/* ========= Billing maths ========= */
+function monthStats(cid,ym,a,b){
+  const c=getCust(cid); let liters=0,value=0,lo=Infinity,hi=-Infinity; a=a||ym+'-01'; b=b||ym+'-31';
+  for(const d in S.entries){
+    if(d<a || d>b) continue;
+    const l=dayLiters(d,cid); if(!l) continue;
+    const p=priceOn(c,d); liters+=l; value+=l*p; lo=Math.min(lo,p); hi=Math.max(hi,p);
+  }
+  if(lo===Infinity){ lo=hi=priceOn(c,b); }
+  return {liters,value,lo,hi};
+}
+function valueBefore(cid,date){
+  const c=getCust(cid); let t=0;
+  for(const d in S.entries){ if(d<date) t+=dayLiters(d,cid)*priceOn(c,d); }
+  return t;
+}
+const sumX = (cid,f) => S.extras.filter(x=>x.cid===cid && f(x.date)).reduce((a,x)=>a+x.amount,0);
+const sumP = (cid,f) => S.payments.filter(x=>x.cid===cid && f(x.date)).reduce((a,x)=>a+x.amount,0);
+function statement(cid,ym,rg){
+  const start=rg?rg.start:ym+'-01', end=rg?rg.end:ym+'-31', ms=monthStats(cid,ym,start,end);
+  const inR=d=>d>=start && d<=end;
+  const extra=sumX(cid,inR);
+  const prevDue=valueBefore(cid,start)+sumX(cid,d=>d<start)-sumP(cid,d=>d<start);
+  const paid=sumP(cid,inR);
+  const bill=ms.value+extra;
+  return {liters:ms.liters,milk:ms.value,extra,bill,prevDue,paid,balance:prevDue+bill-paid,lo:ms.lo,hi:ms.hi};
+}
+const rateText = st => st.lo===st.hi ? money(st.lo)+'/L' : money(st.lo)+'–'+money(st.hi)+'/L';
+function totalDue(cid){ return valueBefore(cid,'9999-99-99')+sumX(cid,()=>true)-sumP(cid,()=>true); }
+
+/* ========= Shell ========= */
+function render(){
+  $('#biz').textContent = '🥛 '+S.settings.business;
+  $('#topdate').textContent = new Date().toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'short'});
+  document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on', b.dataset.tab===ui.tab));
+  const v = {today:viewToday, customers:viewCustomers, dues:viewDues, summary:viewSummary, settings:viewSettings}[ui.tab];
+  $('#app').innerHTML = licBanner() + v();
+  if(ui.detail) renderDetail(); else $('#detail').innerHTML='';
+  renderLock();
+}
+
+/* ========= View: Daily entry ========= */
+function activeList(){
+  const q=ui.q.trim().toLowerCase();
+  return S.customers.filter(c=>c.active!==false && (!q || c.name.toLowerCase().includes(q) || (c.address||'').toLowerCase().includes(q)));
+}
+function dayTotals(date){
+  let m=0,e=0,val=0;
+  for(const cid in (S.entries[date]||{})){
+    const c=getCust(cid); if(!c) continue;
+    const a=getQ(date,cid,'m')||0, b=getQ(date,cid,'e')||0;
+    m+=a; e+=b; val+=(a+b)*priceOn(c,date);
+  }
+  return {m,e,val};
+}
+function totalsHTML(date){
+  const t=dayTotals(date);
+  return `<div class="stat"><span>🌅 Morning</span><b>${fmtL(t.m)} L</b></div>
+          <div class="stat"><span>🌇 Evening</span><b>${fmtL(t.e)} L</b></div>
+          <div class="stat"><span>🥛 Total milk</span><b>${fmtL(t.m+t.e)} L</b></div>
+          <div class="stat"><span>💵 Sale value</span><b>${money(t.val)}</b></div>`;
+}
+function progressHTML(date){
+  const act=S.customers.filter(c=>c.active!==false && !isPaused(c,date));
+  const done=act.filter(c=>getQ(date,c.id,'m')!=null || getQ(date,c.id,'e')!=null).length;
+  const pct=act.length?Math.round(done*100/act.length):0;
+  return `<div class="row between small"><span>✅ Customers entered for this day</span><b>${done} / ${act.length}</b></div><div class="bar"><i style="width:${pct}%"></i></div>`;
+}
+function stockHTML(date){
+  const b=S.purchases[date];
+  if(!b || !(b.l>0)) return '<span class="muted small">Enter the litres you bought to see how much milk is left.</span>';
+  const t=dayTotals(date), sold=t.m+t.e, bal=r2(b.l-sold);
+  return `Bought <b>${fmtL(b.l)} L</b> · Sold <b>${fmtL(sold)} L</b> · <b class="${bal>=0?'good':'bad'}">${bal>=0?'Left '+fmtL(bal)+' L':'Short '+fmtL(-bal)+' L'}</b>`;
+}
+function refreshDay(){
+  const a=$('#daytotals'), b=$('#stockline'), c=$('#progress');
+  if(a) a.innerHTML=totalsHTML(ui.date);
+  if(b) b.innerHTML=stockHTML(ui.date);
+  if(c) c.innerHTML=progressHTML(ui.date);
+}
+function backupBanner(){
+  if(!S.customers.length) return '';
+  const last=S.settings.lastBackup||0;
+  const days=last?Math.floor((Date.now()-last)/864e5):null;
+  if(days!==null && days<7) return '';
+  return `<div class="card warnbox row between"><span class="small">💾 ${last?'Last backup was '+days+' days ago.':'You have not taken a backup yet.'} Your data lives only on this phone.</span><button class="sm" data-act="export">Backup now</button></div>`;
+}
+function slotHTML(c,slot,label){
+  const v=getQ(ui.date,c.id,slot);
+  return `<div class="slot ${slot}"><div class="lbl">${label}</div>
+    <div class="step">
+      <button data-act="step" data-c="${c.id}" data-s="${slot}" data-d="-0.5">−</button>
+      <input type="number" inputmode="decimal" step="0.25" min="0" placeholder="–" value="${v==null?'':v}" data-act="qty" data-c="${c.id}" data-s="${slot}">
+      <button data-act="step" data-c="${c.id}" data-s="${slot}" data-d="0.5">+</button>
+    </div></div>`;
+}
+function entryCard(c){
+  const paused=isPaused(c,ui.date);
+  return `<div class="card cust${paused?' paused':''}">
+    <div class="row"><div class="av">${esc(initial(c.name))}</div>
+      <div class="grow"><span class="name" data-act="open" data-c="${c.id}">${esc(c.name)} ›</span>
+      <div class="muted small">${paused?'<b class="warn">⏸ Deliveries paused</b>':(S.settings.twoTypes?(c.milk==='buffalo'?'🐃 ':'🐄 '):'')+'Usual: '+fmtL(c.mq)+' L / '+fmtL(c.eq)+' L'+(c.auto?' · 🔁 Auto':'')}${c.address?' · '+esc(c.address):''}</div></div></div>
+    <div class="slots">${slotHTML(c,'m','🌅 Morning (L)')}${slotHTML(c,'e','🌇 Evening (L)')}</div>
+  </div>`;
+}
+function viewToday(){
+  const list=activeList(), b=S.purchases[ui.date]||{};
+  return `
+  ${backupBanner()}
+  <div class="card row between">
+    <button class="ghost sm" data-act="day" data-d="-1">◀</button>
+    <div style="text-align:center"><b>${nice(ui.date)}</b>
+      <div><input type="date" id="datepick" value="${ui.date}" style="margin-top:4px;padding:4px 8px;font-size:13px"></div></div>
+    <button class="ghost sm" data-act="day" data-d="1">▶</button>
+  </div>
+  <div class="card" id="progress">${progressHTML(ui.date)}</div>
+  ${(n=>n?`<div class="card small">🔁 <b>Auto entry is ON for ${n} customer${n===1?'':'s'}.</b> Their usual milk is filled in every day by itself. Change a box only when someone took more or less (0 = no milk).</div>`:'')(S.customers.filter(c=>c.auto&&c.active!==false).length)}
+  <div class="stats" id="daytotals">${totalsHTML(ui.date)}</div>
+  <div class="card milkcard">
+    <b>🐄 Milk bought for this day</b>
+    <div class="row">
+      <div class="grow"><label>Litres bought</label><input id="b_l" type="number" inputmode="decimal" step="0.5" min="0" placeholder="0" value="${b.l||''}"></div>
+      <div class="grow"><label>Cost per litre</label><input id="b_r" type="number" inputmode="decimal" step="0.5" min="0" placeholder="0" value="${b.r||S.settings.cost||''}"></div>
+    </div>
+    <div id="stockline" style="margin-top:8px;font-size:14px">${stockHTML(ui.date)}</div>
+  </div>
+  <div class="row" style="margin-bottom:10px">
+    <input type="search" id="q" placeholder="Search customer…" value="${esc(ui.q)}" class="grow">
+    <button class="ghost sm" data-act="fill" title="Fill the usual quantity for all empty boxes">Fill usual</button>
+    <button class="sm" data-act="addcust">＋ New</button>
+  </div>
+  ${S.customers.length===0 ? `<div class="empty"><span class="big">🐄</span>No customers yet.<br><br><button data-act="addcust">+ Add first customer</button></div>` :
+    list.length===0 ? `<div class="empty">No customer found.</div>` :
+    list.map(entryCard).join('')}
+  <div class="muted small" style="text-align:center;margin:8px">Blank = not entered · 0 = no milk taken · Tap a name to see the monthly bill</div>`;
+}
+
+/* ========= View: Customers ========= */
+function viewCustomers(){
+  const q=ui.q.trim().toLowerCase();
+  const list=S.customers.filter(c=>!q||c.name.toLowerCase().includes(q)||(c.address||'').toLowerCase().includes(q));
+  return `
+  <div class="row" style="margin-bottom:8px">
+    <input type="search" id="q" placeholder="Search customer…" value="${esc(ui.q)}" class="grow">
+    <button data-act="addcust">+ Add</button>
+  </div>
+  <div class="muted small" style="margin:0 2px 8px">${q?'Clear the search box to rearrange the order.':'Hold ☰ and drag a customer up or down to set your delivery sequence.'}</div>
+  <div id="custlist">
+  ${list.length===0?`<div class="empty"><span class="big">🐄</span>No customers yet. Tap “+ Add”.</div>`:
+  list.map((c,i)=>{
+    const due=totalDue(c.id), paused=isPaused(c,today());
+    return `<div class="card cust" data-act="open" data-c="${c.id}" style="cursor:pointer">
+      <div class="row between"><div class="row">${q?'':`<span class="grab" data-act="noop" title="Drag to reorder">☰</span>`}<div class="av">${esc(initial(c.name))}</div>
+        <div><b>${q?'':`<span class="seq">${i+1}</span>. `}${esc(c.name)}</b>
+        <div class="muted small">${esc(c.address||'')}${c.address&&c.phone?' · ':''}${esc(c.phone||'')}</div></div></div>
+        <span class="badge ${due>0.5?'due':'ok'}">${due>0.5?'Due '+money(due):(due<-0.5?'Advance '+money(-due):'Clear')}</span></div>
+      <div class="muted small" style="margin-top:6px">${S.settings.twoTypes?(c.milk==='buffalo'?'🐃 Buffalo':'🐄 Cow')+' · ':''}Usual ${fmtL(c.mq)} L morning / ${fmtL(c.eq)} L evening · ${money(priceOn(c,today()))}/L
+        ${paused?' <span class="badge pause">⏸ Paused</span>':''}${c.active===false?' <span class="badge due">Stopped</span>':''}</div>
+    </div>`;}).join('')}
+  </div>`;
+}
+
+/* ========= View: Dues ========= */
+function viewDues(){
+  const rows=S.customers.map(c=>({c,due:totalDue(c.id)})).filter(r=>r.due>0.5).sort((a,b)=>b.due-a.due);
+  const total=rows.reduce((a,r)=>a+r.due,0);
+  const collectedToday=S.payments.filter(p=>p.date===today()).reduce((a,p)=>a+p.amount,0);
+  return `
+  <div class="card hero"><span>💰 Total money to collect</span><b>${money(total)}</b>
+    <span class="small">${rows.length} customer${rows.length===1?'':'s'} pending · Collected today ${money(collectedToday)}</span></div>
+  <button class="wa" data-act="bulk" style="width:100%;margin-bottom:12px">💬 Send bills to all customers</button>
+  ${rows.length===0?`<div class="empty"><span class="big">🎉</span>No pending dues. All clear!</div>`:
+  rows.map(({c,due})=>{
+    const last=S.payments.filter(p=>p.cid===c.id).sort((a,b)=>b.date.localeCompare(a.date))[0];
+    return `<div class="card">
+      <div class="row between"><div class="row"><div class="av">${esc(initial(c.name))}</div>
+        <div><span class="name" data-act="open" data-c="${c.id}">${esc(c.name)} ›</span>
+        <div class="muted small">${last?'Last paid '+money(last.amount)+' on '+nice(last.date):'No payment recorded yet'}</div></div></div>
+        <b class="bad" style="font-size:18px">${money(due)}</b></div>
+      <div class="row" style="margin-top:10px">
+        <button class="ghost grow" data-act="payform" data-c="${c.id}">💵 Record payment</button>
+        <button class="wa grow" data-act="remind" data-c="${c.id}">💬 Remind</button></div>
+    </div>`;}).join('')}`;
+}
+
+/* ========= View: Report ========= */
+function viewSummary(){
+  const ym=ui.month;
+  let liters=0,sales=0,paid=0,out=0;
+  const rows=S.customers.map(c=>{
+    const st=statement(c.id,ym); liters+=st.liters; sales+=st.bill; paid+=st.paid;
+    const td=totalDue(c.id); out+=td; return {c,st,td};
+  }).filter(r=>r.st.liters>0||r.st.paid>0||r.st.extra!==0||Math.abs(r.td)>0.5).sort((a,b)=>b.td-a.td);
+  let boughtL=0,milkCost=0;
+  for(const d in S.purchases){ if(d.startsWith(ym)){ boughtL+=S.purchases[d].l||0; milkCost+=(S.purchases[d].l||0)*(S.purchases[d].r||0); } }
+  const exps=S.expenses.filter(x=>x.date.startsWith(ym)).sort((a,b)=>b.date.localeCompare(a.date));
+  const expTotal=exps.reduce((a,x)=>a+x.amount,0);
+  const profit=sales-milkCost-expTotal;
+  const days=new Date(+ym.slice(0,4),+ym.slice(5),0).getDate();
+  const diff=r2(boughtL-liters);
+  const defDate = ym===ymOf(today()) ? today() : ym+'-01';
+  return `
+  <div class="card row between">
+    <button class="ghost sm" data-act="sm" data-d="-1">◀</button><b>${monthName(ym)}</b>
+    <button class="ghost sm" data-act="sm" data-d="1">▶</button>
+  </div>
+  <div class="stats">
+    <div class="stat"><span>🥛 Milk sold</span><b>${fmtL(liters)} L</b></div>
+    <div class="stat"><span>📅 Average per day</span><b>${fmtL(liters/days)} L</b></div>
+    <div class="stat"><span>🧾 Billed (sales)</span><b>${money(sales)}</b></div>
+    <div class="stat"><span>✅ Collected</span><b class="good">${money(paid)}</b></div>
+    <div class="stat"><span>🐄 Milk cost (${fmtL(boughtL)} L bought)</span><b>${money(milkCost)}</b></div>
+    <div class="stat"><span>🧰 Other expenses</span><b>${money(expTotal)}</b></div>
+    <div class="stat wide"><span>📈 Estimated profit (billed − milk cost − expenses)</span><b class="${profit>=0?'good':'bad'}">${money(profit)}</b></div>
+    <div class="stat wide"><span>⏳ Total pending from all customers</span><b class="${out>0?'bad':'good'}">${money(out)}</b></div>
+  </div>
+  ${boughtL>0?`<div class="card small">🧪 Milk bought ${fmtL(boughtL)} L, sold ${fmtL(liters)} L → <b class="${diff>=0?'warn':'bad'}">${diff>=0?fmtL(diff)+' L unsold / wasted':fmtL(-diff)+' L more sold than bought (check entries)'}</b>. Only days where you entered “milk bought” are counted.</div>`:''}
+  <div class="card">
+    <div class="row between" style="margin-bottom:6px"><h3>Customer-wise</h3>
+      <div class="row"><button class="wa sm" data-act="bulk">💬 Bills to all</button><button class="ghost sm" data-act="csv">⬇ Excel/CSV</button></div></div>
+    ${rows.length===0?'<div class="empty">No data for this month.</div>':`
+    <table><tr><th>Customer</th><th>Litres</th><th>Billed</th><th>Pending</th></tr>
+    ${rows.map(r=>`<tr data-act="open" data-c="${r.c.id}" style="cursor:pointer"><td>${esc(r.c.name)}</td><td>${fmtL(r.st.liters)}</td><td>${money(r.st.bill)}</td>
+      <td class="${r.td>0.5?'bad':'good'}"><b>${money(r.td)}</b></td></tr>`).join('')}</table>`}
+  </div>
+  <div class="card">
+    <h3>🧰 Expenses (feed, petrol, bottles…)</h3>
+    <div class="row"><input id="e_desc" placeholder="What for?" class="grow"><input id="e_amt" type="number" inputmode="decimal" placeholder="Amount" style="width:110px"></div>
+    <div class="row" style="margin-top:8px"><input id="e_date" type="date" value="${defDate}" class="grow"><button data-act="addexp">Add</button></div>
+    <div style="margin-top:8px">${exps.length===0?'<div class="muted small">No expenses added for this month.</div>':exps.map(x=>`
+      <div class="row between" style="padding:6px 0;border-top:1px solid var(--line)">
+        <div><b>${money(x.amount)}</b> <span class="muted small">${esc(x.desc)} · ${nice(x.date)}</span></div>
+        <button class="danger sm" data-act="delexp" data-x="${x.id}">✕</button></div>`).join('')}</div>
+  </div>`;
+}
+
+/* ========= View: Settings ========= */
+function viewSettings(){
+  const s=S.settings, last=s.lastBackup?new Date(s.lastBackup).toLocaleString('en-IN'):'never';
+  return `
+  ${subCard()}
+  <div class="card">
+    <h3>🔁 Auto entry</h3>
+    <p class="muted small" style="margin:6px 0">Customers with “Auto entry” ON get their usual milk added every day. Morning milk is added at the start of the day. Evening milk is added from this time:</p>
+    <select id="s_eh">${[12,13,14,15,16,17,18,19,20].map(h=>`<option value="${h}" ${(+S.settings.eveningHour||16)===h?'selected':''}>${h>12?h-12:h} ${h>=12?'PM':'AM'}</option>`).join('')}</select>
+    <p class="muted small" style="margin:8px 0 0">To turn it on: Customers → tap the customer → Edit → Auto entry.</p>
+  </div>
+  <div class="card">
+    <h3>🗓 Billing cycle</h3>
+    <p class="muted small" style="margin:6px 0">How often do you make bills? The bill and WhatsApp message will be made for this period.</p>
+    <select id="s_cy">${[['month','Monthly (1st to month end)'],['15','Every 15 days (1–15, 16–end)'],['10','Every 10 days (1–10, 11–20, 21–end)'],['7','Weekly (1–7, 8–14, 15–21, 22–end)']].map(o=>`<option value="${o[0]}" ${(S.settings.cycle||'month')===o[0]?'selected':''}>${o[1]}</option>`).join('')}</select>
+  </div>
+  <div class="card">
+    <h3>🏪 Business</h3>
+    <label>Business name</label><input id="s_biz" value="${esc(s.business)}">
+    <label>Currency symbol</label><input id="s_cur" value="${esc(s.currency)}" maxlength="4">
+    <label>Country code for WhatsApp (e.g. 91 for India)</label><input id="s_cc" value="${esc(s.cc)}" inputmode="numeric">
+    <button data-act="savesettings" style="width:100%;margin-top:12px">Save</button>
+  </div>
+  <div class="card">
+    <h3>🥛 Milk price per litre</h3>
+    <label class="chk"><input type="checkbox" id="s_two" ${S.settings.twoTypes?'checked':''}><span><b>🐄 Cow &amp; 🐃 Buffalo have different rates</b><br><small>Then every customer gets a milk type. Off = one price for everyone.</small></span></label>
+    <p class="muted" style="margin:6px 0">Current price: <b>${shopPriceText(today())}</b>. When the price changes, enter the new price and the date it starts. Old bills keep the old price.</p>
+    <div class="row"><div class="grow"><label>${S.settings.twoTypes?'🐄 Cow price':'New price'}</label><input id="s_np" type="number" inputmode="decimal" step="0.5" placeholder="e.g. 65"></div>
+    ${S.settings.twoTypes?`<div class="grow"><label>🐃 Buffalo price</label><input id="s_nb" type="number" inputmode="decimal" step="0.5" placeholder="e.g. 80"></div>`:''}</div>
+    <div class="row"><div class="grow" style="display:none"></div>
+    <div class="grow"><label>Starts from</label><input id="s_from" type="date" value="${today()}"></div></div>
+    <button data-act="applyprice" style="width:100%;margin-top:12px">Apply new price</button>
+    <div style="margin-top:10px">${S.priceHistory.map((h,i)=>`
+      <div class="row between" style="padding:6px 0;border-top:1px solid var(--line)">
+        <div><b>${S.settings.twoTypes?'🐄 '+money(h.price)+' · 🐃 '+money(h.bprice!=null&&h.bprice!==''?h.bprice:h.price):money(h.price)}</b>/L <span class="muted small">${i===0&&h.from==='2000-01-01'?'since the beginning':'from '+nice(h.from)}</span></div>
+        ${S.priceHistory.length>1?`<button class="danger sm" data-act="delprice" data-f="${h.from}">✕</button>`:''}</div>`).join('')}</div>
+    <p class="muted small">A customer with a custom price (set in their profile) always pays that price.</p>
+  </div>
+  <div class="card">
+    <h3>💾 Backup &amp; restore</h3>
+    <p class="muted small">Your data is stored inside this phone/browser only. Last backup: <b>${last}</b>. Download a backup regularly, and before clearing browser data or changing phone.</p>
+    <div class="row"><button class="ghost grow" data-act="export">⬇ Download backup</button>
+    <button class="ghost grow" data-act="import">⬆ Restore backup</button></div>
+    <input type="file" id="importfile" accept=".json,application/json" style="display:none">
+  </div>
+  <div class="card">
+    <h3 class="bad">Danger zone</h3>
+    <button class="danger" data-act="reset" style="width:100%;margin-top:8px">Delete ALL data</button>
+  </div>`;
+}
+
+/* ========= Customer detail ========= */
+function cardsHTML(cid){
+  const st=statement(cid,ui.dmonth,detailRange()), per=(S.settings.cycle||'month')==='month'?'month':'period';
+  return `<div class="stats">
+    <div class="stat"><span>🥛 Milk this ${per}</span><b>${fmtL(st.liters)} L</b></div>
+    <div class="stat"><span>Rate</span><b style="font-size:17px">${rateText(st)}</b></div>
+    <div class="stat"><span>Milk amount</span><b>${money(st.milk)}</b></div>
+    <div class="stat"><span>Extra items</span><b>${money(st.extra)}</b></div>
+    <div class="stat"><span>Previous pending</span><b>${money(st.prevDue)}</b></div>
+    <div class="stat"><span>Paid this ${per}</span><b class="good">${money(st.paid)}</b></div>
+    <div class="stat wide"><span>${st.balance<-0.5?'Advance with you (credit)':'Balance to pay'}</span><b class="${st.balance>0.5?'bad':'good'}" style="font-size:24px">${money(st.balance<-0.5?-st.balance:st.balance)}</b></div>
+  </div>`;
+}
+function renderDetail(){
+  const c=getCust(ui.detail); if(!c){ ui.detail=null; $('#detail').innerHTML=''; return; }
+  const old=$('#detail .overlay'), keep=old?old.scrollTop:0;
+  const [y,m]=ui.dmonth.split('-').map(Number), RG=detailRange(); ui.dper=RG.i;
+  let rows='';
+  for(let i=+RG.start.slice(8);i<=+RG.end.slice(8);i++){
+    const d=ui.dmonth+'-'+p2(i), dow=new Date(y,m-1,i).getDay();
+    rows+=`<tr class="${dow===0?'sun':''}"><td>${i} ${['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][dow]}${isPaused(c,d)?' ⏸':''}</td>
+      <td><input type="number" inputmode="decimal" step="0.25" min="0" data-act="dcell" data-d="${d}" data-s="m" value="${getQ(d,c.id,'m')==null?'':getQ(d,c.id,'m')}"></td>
+      <td><input type="number" inputmode="decimal" step="0.25" min="0" data-act="dcell" data-d="${d}" data-s="e" value="${getQ(d,c.id,'e')==null?'':getQ(d,c.id,'e')}"></td>
+      <td id="dt_${d}"><b>${dayLiters(d,c.id)?fmtL(dayLiters(d,c.id)):''}</b></td></tr>`;
+  }
+  const pays=S.payments.filter(p=>p.cid===c.id).sort((a,b)=>b.date.localeCompare(a.date)).slice(0,15);
+  const exs=S.extras.filter(x=>x.cid===c.id && x.date>=RG.start && x.date<=RG.end).sort((a,b)=>a.date.localeCompare(b.date));
+  const defDate = (today()>=RG.start && today()<=RG.end) ? today() : RG.start;
+  $('#detail').innerHTML=`<div class="overlay"><div class="topbar hide-print"><div class="wrap">
+      <button class="ghost sm" data-act="closedetail">← Back</button><b>${esc(c.name)}</b>
+      <button class="ghost sm" data-act="editcust" data-c="${c.id}">Edit</button></div></div>
+    <div class="wrap">
+      <div class="card row between"><button class="ghost sm hide-print" data-act="dm" data-d="-1">◀</button>
+        <b>${RG.label}</b><button class="ghost sm hide-print" data-act="dm" data-d="1">▶</button></div>
+      <div id="dcards">${cardsHTML(c.id)}</div>
+      <div class="row hide-print" style="margin-bottom:10px">
+        <button class="wa grow" data-act="wa">💬 Send bill on WhatsApp</button>
+        <button class="ghost" data-act="print">🖨 Print</button></div>
+      <div class="card"><h3 style="margin-bottom:6px">🗓 Daily record</h3>
+        <table><tr><th>Date</th><th>Morning</th><th>Evening</th><th>Total</th></tr>${rows}</table></div>
+      <div class="card hide-print"><h3>🧈 Extra items / adjustment</h3>
+        <p class="muted small" style="margin:4px 0 8px">Curd, ghee, paneer, delivery charge… Use a minus amount (e.g. -50) for a discount.</p>
+        <div class="row"><input id="x_desc" placeholder="Item" class="grow"><input id="x_amt" type="number" inputmode="decimal" placeholder="Amount" style="width:110px"></div>
+        <div class="row" style="margin-top:8px"><input id="x_date" type="date" value="${defDate}" class="grow"><button data-act="addextra">Add to bill</button></div>
+        <div style="margin-top:8px">${exs.length===0?'<div class="muted small">Nothing added this month.</div>':exs.map(x=>`
+          <div class="row between" style="padding:6px 0;border-top:1px solid var(--line)">
+            <div><b>${money(x.amount)}</b> <span class="muted small">${esc(x.desc)} · ${nice(x.date)}</span></div>
+            <button class="danger sm" data-act="delextra" data-x="${x.id}">✕</button></div>`).join('')}</div>
+      </div>
+      <div class="card hide-print"><h3>💵 Payment / advance received</h3>
+        <div class="row" style="margin-top:6px"><input type="number" inputmode="decimal" id="p_amt" placeholder="Amount" class="grow">
+          <input type="date" id="p_date" value="${today()}" style="width:150px"></div>
+        <input id="p_note" placeholder="Note (cash / UPI …)" style="margin-top:8px">
+        <button data-act="addpay" style="width:100%;margin-top:8px">Add payment</button>
+        <div style="margin-top:10px">${pays.length===0?'<div class="muted small">No payments yet.</div>':pays.map(p=>`
+          <div class="row between" style="padding:6px 0;border-top:1px solid var(--line)">
+            <div><b class="good">${money(p.amount)}</b> <span class="muted small">${nice(p.date)}${p.note?' · '+esc(p.note):''}</span></div>
+            <button class="danger sm" data-act="delpay" data-p="${p.id}">✕</button></div>`).join('')}</div>
+      </div>
+    </div></div>`;
+  const nw=$('#detail .overlay'); if(nw) nw.scrollTop=keep;
+}
+function billText(c,RG){
+  RG=RG||detailRange();
+  const st=statement(c.id,RG.ym,RG);
+  const ex=S.extras.filter(x=>x.cid===c.id && x.date>=RG.start && x.date<=RG.end);
+  return `*${S.settings.business}*\nMilk bill – ${RG.label}\nCustomer: ${c.name}\n\n`+
+    `Total milk: ${fmtL(st.liters)} L\nRate: ${rateText(st)}\nMilk amount: ${money(st.milk)}\n`+
+    ex.map(x=>`${x.desc}: ${money(x.amount)}\n`).join('')+
+    (Math.abs(st.prevDue)>0.5?`Previous balance: ${money(st.prevDue)}\n`:'')+
+    (st.paid?`Paid: ${money(st.paid)}\n`:'')+
+    (st.balance<-0.5?`*Advance balance with us: ${money(-st.balance)}*`:`*Balance to pay: ${money(st.balance)}*`)+`\n\nThank you 🙏`;
+}
+function wa(c,text){
+  let ph=(c.phone||'').replace(/\D/g,'');
+  if(ph.length===10) ph=S.settings.cc+ph;
+  if(!ph && !confirm('No phone number saved for this customer. Open WhatsApp anyway and choose a contact?')) return false;
+  window.open('https://wa.me/'+ph+'?text='+encodeURIComponent(text),'_blank'); return true;
+}
+
+/* ========= Modals ========= */
+function custForm(c){
+  c = c || {name:'',phone:'',address:'',mq:1,eq:1,price:'',active:true,pauseFrom:'',pauseTo:''};
+  $('#modal').innerHTML=`<div class="modalbg" data-act="closebg"><div class="modal">
+    <h3>${c.id?'Edit':'Add'} customer</h3>
+    <label>Name *</label><input id="f_name" value="${esc(c.name)}">
+    <label>Phone</label><input id="f_phone" inputmode="tel" value="${esc(c.phone)}">
+    <label>Address / Area</label><input id="f_addr" value="${esc(c.address)}">
+    ${S.settings.twoTypes?`<label>Milk type</label><select id="f_milk"><option value="cow" ${c.milk!=='buffalo'?'selected':''}>🐄 Cow</option><option value="buffalo" ${c.milk==='buffalo'?'selected':''}>🐃 Buffalo</option></select>`:''}
+    <div class="row"><div class="grow"><label>Usual morning (L)</label><input id="f_mq" type="number" inputmode="decimal" step="0.25" value="${c.mq}"></div>
+    <div class="grow"><label>Usual evening (L)</label><input id="f_eq" type="number" inputmode="decimal" step="0.25" value="${c.eq}"></div></div>
+    <label class="chk"><input type="checkbox" id="f_auto" ${c.auto?'checked':''}><span><b>🔁 Auto entry</b><br><small>Adds the usual morning and evening milk every day by itself. You only change the days when it is different.</small></span></label>
+    <div id="f_autobox" style="display:${c.auto?'block':'none'}"><label>Start auto entry from</label><input id="f_autofrom" type="date" value="${c.autoFrom||today()}"><div class="muted small">Pick an earlier date to fill past days too. Paused days are skipped.</div></div>
+    <label class="chk"><input type="checkbox" id="f_pr" ${(c.price!=null&&c.price!=='')?'checked':''}><span><b>Personal rate</b><br><small>This customer pays a different price. Off = shop price ${S.settings.twoTypes?'(by milk type)':money(defPriceOn(today()))}.</small></span></label>
+    <div id="f_prbox" style="display:${(c.price!=null&&c.price!=='')?'block':'none'}"><label>Rate per litre</label><input id="f_price" type="number" inputmode="decimal" step="0.5" value="${c.price==null?'':c.price}"></div>
+    <div class="row"><div class="grow"><label>⏸ Pause deliveries from</label><input id="f_pf" type="date" value="${c.pauseFrom||''}"></div>
+    <div class="grow"><label>Pause until</label><input id="f_pt" type="date" value="${c.pauseTo||''}"></div></div>
+    <div class="muted small">For holidays / out of town. Leave “until” empty to pause until you clear the dates. “Fill usual” skips paused customers.</div>
+    <label>Status</label><select id="f_active"><option value="1" ${c.active!==false?'selected':''}>Active</option><option value="0" ${c.active===false?'selected':''}>Stopped (hide from daily entry)</option></select>
+    <div class="row" style="margin-top:14px"><button class="ghost grow" data-act="closemodal">Cancel</button>
+      <button class="grow" data-act="savecust" data-c="${c.id||''}">Save</button></div>
+    ${c.id?`<button class="danger" data-act="delcust" data-c="${c.id}" style="width:100%;margin-top:10px">Delete customer &amp; all their records</button>`:''}
+  </div></div>`;
+}
+function bulkOptions(){
+  const T=today(), out=[]; let ym=ymOf(T);
+  for(let k=0;k<4;k++){ const n=periods(ym).length; for(let i=n-1;i>=0;i--){ const r=rangeOf(ym,i); if(r.start<=T) out.push(r); } ym=shiftMonth(ym,-1); }
+  return out;
+}
+function bulkForm(){
+  const T=today(), opts=bulkOptions();
+  let sel=opts.find(r=>r.ym+'|'+r.i===ui.bulkp) || opts.find(r=>r.end<T) || opts[0];
+  ui.bulkp=sel.ym+'|'+sel.i;
+  const rows=S.customers.map(c=>({c,st:statement(c.id,sel.ym,sel)})).filter(r=>r.st.liters>0||Math.abs(r.st.extra)>0||Math.abs(r.st.balance)>0.5);
+  const key=c=>ui.bulkp+'|'+c.id, left=rows.filter(r=>!ui.sent[key(r.c)] && (r.c.phone||'').replace(/\D/g,'').length>=10).length;
+  $('#modal').innerHTML=`<div class="modalbg" data-act="closebg"><div class="modal">
+    <h3>💬 Send bills to all</h3>
+    <label>Bill period</label><select id="bulk_p">${opts.map(r=>`<option value="${r.ym}|${r.i}" ${r.ym+'|'+r.i===ui.bulkp?'selected':''}>${r.label}</option>`).join('')}</select>
+    <p class="muted small" style="margin:8px 0">WhatsApp opens one customer at a time (the phone does not allow many at once). Tap <b>Next</b>, press send in WhatsApp, come back and tap <b>Next</b> again.</p>
+    <button class="wa" data-act="bulknext" style="width:100%" ${left?'':'disabled'}>${left?'▶ Next – send to next customer ('+left+' left)':'✅ All bills sent'}</button>
+    <div style="margin-top:10px">${rows.length===0?'<div class="empty">No bills for this period.</div>':rows.map(({c,st})=>{
+      const ph=(c.phone||'').replace(/\D/g,'').length>=10, done=ui.sent[key(c)];
+      return `<div class="row between" style="padding:8px 0;border-top:1px solid var(--line)">
+        <div><b>${esc(c.name)}</b> ${done?'<span class="good">✓ sent</span>':''}<div class="muted small">${fmtL(st.liters)} L · ${st.balance<-0.5?'Advance '+money(-st.balance):'Balance '+money(st.balance)}${ph?'':' · <span class="bad">no phone</span>'}</div></div>
+        <button class="wa sm" data-act="bulksend" data-c="${c.id}">${done?'Again':'Send'}</button></div>`;}).join('')}</div>
+    <button class="ghost" data-act="closemodal" style="width:100%;margin-top:12px">Close</button>
+  </div></div>`;
+}
+function bulkSend(cid){
+  const [ym,i]=ui.bulkp.split('|'), RG=rangeOf(ym,+i), cu=getCust(cid); if(!cu) return;
+  if(wa(cu,billText(cu,RG))){ ui.sent[ui.bulkp+'|'+cid]=1; bulkForm(); }
+}
+function bulkNext(){
+  const [ym,i]=ui.bulkp.split('|'), RG=rangeOf(ym,+i);
+  const r=S.customers.map(c=>({c,st:statement(c.id,RG.ym,RG)})).find(r=>(r.st.liters>0||Math.abs(r.st.extra)>0||Math.abs(r.st.balance)>0.5) && !ui.sent[ui.bulkp+'|'+r.c.id] && (r.c.phone||'').replace(/\D/g,'').length>=10);
+  if(r) bulkSend(r.c.id); else toast('All bills sent');
+}
+function payForm(cid){
+  const c=getCust(cid), due=Math.max(0,totalDue(cid));
+  $('#modal').innerHTML=`<div class="modalbg" data-act="closebg"><div class="modal">
+    <h3>💵 Payment from ${esc(c.name)}</h3>
+    <p class="muted">Pending now: <b class="bad">${money(due)}</b></p>
+    <label>Amount received</label><input id="m_amt" type="number" inputmode="decimal" value="${due?r2(due):''}">
+    <label>Date</label><input id="m_date" type="date" value="${today()}">
+    <label>Note</label><input id="m_note" placeholder="Cash / UPI …">
+    <div class="row" style="margin-top:14px"><button class="ghost grow" data-act="closemodal">Cancel</button>
+      <button class="grow" data-act="savepay" data-c="${cid}">Save payment</button></div>
+  </div></div>`;
+}
+
+/* ========= Events ========= */
+document.addEventListener('click', e=>{
+  const nav=e.target.closest('#nav button'); if(nav){ ui.tab=nav.dataset.tab; ui.detail=null; ui.q=''; render(); window.scrollTo(0,0); return; }
+  const el=e.target.closest('[data-act]'); if(!el) return;
+  const a=el.dataset.act;
+  if(a==='qty'||a==='dcell') return;
+  const c=el.dataset.c, d=+el.dataset.d;
+  switch(a){
+    case 'day': ui.date=shiftDay(ui.date,d); render(); break;
+    case 'sm': ui.month=shiftMonth(ui.month,d); render(); break;
+    case 'dm': { let i=(ui.dper||0)+d; const n0=periods(ui.dmonth).length;
+      if(i<0){ ui.dmonth=shiftMonth(ui.dmonth,-1); i=periods(ui.dmonth).length-1; } else if(i>=n0){ ui.dmonth=shiftMonth(ui.dmonth,1); i=0; }
+      ui.dper=i; renderDetail(); break; }
+    case 'bulk': bulkForm(); break;
+    case 'bulksend': bulkSend(c); break;
+    case 'bulknext': bulkNext(); break;
+    case 'step': {
+      const cu=getCust(c), s=el.dataset.s; let v=getQ(ui.date,c,s);
+      if(v==null){ v = d>0 ? ((s==='m'?cu.mq:cu.eq)||0.5) : 0; }
+      else v=Math.max(0,r2(v+d));
+      setQ(ui.date,c,s,v);
+      el.parentElement.querySelector('input').value=v;
+      refreshDay(); break; }
+    case 'fill': {
+      let n=0; S.customers.forEach(cu=>{ if(cu.active===false || isPaused(cu,ui.date)) return;
+        if(getQ(ui.date,cu.id,'m')==null && cu.mq>0){ setQ(ui.date,cu.id,'m',cu.mq); n++; }
+        if(getQ(ui.date,cu.id,'e')==null && cu.eq>0){ setQ(ui.date,cu.id,'e',cu.eq); n++; } });
+      render(); toast(n?'Usual quantities filled':'Nothing to fill'); break; }
+    case 'open': ui.detail=c; ui.dmonth=ymOf(ui.date); ui.dper=idxOfDay(ui.dmonth,+ui.date.slice(8)); $('#detail').innerHTML=''; renderDetail(); break;
+    case 'closedetail': ui.detail=null; render(); break;
+    case 'addcust': custForm(); break;
+    case 'editcust': custForm(getCust(c)); break;
+    case 'closemodal': $('#modal').innerHTML=''; break;
+    case 'closebg': if(e.target===el) $('#modal').innerHTML=''; break;
+    case 'noop': break;
+    case 'savecust': saveCust(c); break;
+    case 'delcust':
+      if(confirm('Delete this customer and ALL their records? This cannot be undone.')){
+        S.customers=S.customers.filter(x=>x.id!==c); S.payments=S.payments.filter(p=>p.cid!==c); S.extras=S.extras.filter(x=>x.cid!==c);
+        for(const dt in S.entries){ delete S.entries[dt][c]; if(!Object.keys(S.entries[dt]).length) delete S.entries[dt]; }
+        save(); ui.detail=null; $('#modal').innerHTML=''; render(); toast('Customer deleted'); }
+      break;
+    case 'addpay': {
+      const amt=+$('#p_amt').value, dt=$('#p_date').value;
+      if(!(amt>0)||!dt){ toast('Enter amount and date'); break; }
+      S.payments.push({id:uid(),cid:ui.detail,date:dt,amount:amt,note:$('#p_note').value.trim()});
+      save(); renderDetail(); toast('Payment added'); break; }
+    case 'delpay': if(confirm('Delete this payment?')){ S.payments=S.payments.filter(p=>p.id!==el.dataset.p); save(); renderDetail(); } break;
+    case 'payform': payForm(c); break;
+    case 'savepay': {
+      const amt=+$('#m_amt').value, dt=$('#m_date').value;
+      if(!(amt>0)||!dt){ toast('Enter amount and date'); break; }
+      S.payments.push({id:uid(),cid:c,date:dt,amount:amt,note:$('#m_note').value.trim()});
+      save(); $('#modal').innerHTML=''; render(); toast('Payment saved'); break; }
+    case 'remind': {
+      const cu=getCust(c), due=totalDue(c);
+      wa(cu,`Dear ${cu.name}, a gentle reminder from ${S.settings.business}: your milk bill pending is ${money(due)}. Kindly pay at your earliest convenience. Thank you 🙏`); break; }
+    case 'addextra': {
+      const desc=$('#x_desc').value.trim(), amt=+$('#x_amt').value, dt=$('#x_date').value;
+      if(!desc||!amt||!dt){ toast('Enter item, amount and date'); break; }
+      S.extras.push({id:uid(),cid:ui.detail,date:dt,desc,amount:amt});
+      save(); renderDetail(); toast('Added to bill'); break; }
+    case 'delextra': if(confirm('Remove this item from the bill?')){ S.extras=S.extras.filter(x=>x.id!==el.dataset.x); save(); renderDetail(); } break;
+    case 'addexp': {
+      const desc=$('#e_desc').value.trim(), amt=+$('#e_amt').value, dt=$('#e_date').value;
+      if(!desc||!(amt>0)||!dt){ toast('Enter what for, amount and date'); break; }
+      S.expenses.push({id:uid(),date:dt,desc,amount:amt}); save(); render(); toast('Expense added'); break; }
+    case 'delexp': if(confirm('Delete this expense?')){ S.expenses=S.expenses.filter(x=>x.id!==el.dataset.x); save(); render(); } break;
+    case 'wa': wa(getCust(ui.detail), billText(getCust(ui.detail))); break;
+    case 'print': window.print(); break;
+    case 'csv': exportCSV(); break;
+    case 'savesettings':
+      S.settings.business=$('#s_biz').value.trim()||'My Dairy';
+      S.settings.currency=$('#s_cur').value||'₹';
+      S.settings.cc=$('#s_cc').value.replace(/\D/g,'')||'91';
+      save(); render(); toast('Saved'); break;
+    case 'applyprice': {
+      const npv=+$('#s_np').value, nbv=$('#s_nb')?+$('#s_nb').value:0, from=$('#s_from').value;
+      if(!(npv>0||nbv>0)||!from){ toast('Enter the new price and the date'); break; }
+      const np = npv>0 ? npv : defPriceOn(from,'c'), bp = nbv>0 ? nbv : defPriceOn(from,'b');
+      if(S.priceHistory.length===1 && !Object.keys(S.entries).length){ S.priceHistory=[{from:'2000-01-01',price:np,bprice:bp}]; }
+      else {
+        S.priceHistory=S.priceHistory.filter(h=>h.from!==from);
+        S.priceHistory.push({from,price:np,bprice:bp});
+        S.priceHistory.sort((x,y)=>x.from.localeCompare(y.from));
+      }
+      save(); render(); toast('Price updated'); break; }
+    case 'delprice':
+      if(S.priceHistory.length>1 && confirm('Remove this price change?')){ S.priceHistory=S.priceHistory.filter(h=>h.from!==el.dataset.f); save(); render(); } break;
+    case 'activate': doActivate(); break;
+    case 'paid': doPaid(el.dataset.i); break;
+    case 'lic_wa': licWA(); break;
+    case 'installapp': doInstall(); break;
+    case 'gosub': ui.tab='settings'; ui.detail=null; render(); window.scrollTo(0,0); break;
+    case 'export': exportBackup(); break;
+    case 'import': $('#importfile').click(); break;
+    case 'reset': delForm(); break;
+    case 'doreset': doReset(); break;
+  }
+});
+document.addEventListener('change', e=>{
+  const el=e.target;
+  if(el.id==='datepick'){ if(el.value){ ui.date=el.value; render(); } return; }
+  if(el.id==='importfile'){ importBackup(el.files[0]); return; }
+  if(el.id==='f_auto'){ $('#f_autobox').style.display=el.checked?'block':'none'; return; }
+  if(el.id==='f_pr'){ $('#f_prbox').style.display=el.checked?'block':'none'; return; }
+  if(el.id==='s_two'){ S.settings.twoTypes=el.checked; save(); render(); toast(el.checked?'Cow / Buffalo rates ON':'Single price'); return; }
+  if(el.id==='s_cy'){ S.settings.cycle=el.value; ui.dper=0; save(); render(); toast('Billing cycle saved'); return; }
+  if(el.id==='bulk_p'){ ui.bulkp=el.value; bulkForm(); return; }
+  if(el.id==='s_eh'){ S.settings.eveningHour=+el.value; save(); autoFillAll(); render(); toast('Saved'); return; }
+  if(el.id==='b_l' || el.id==='b_r'){
+    const l=+$('#b_l').value||0, r=+$('#b_r').value||0;
+    if(!l && !r) delete S.purchases[ui.date]; else S.purchases[ui.date]={l,r};
+    if(r>0) S.settings.cost=r;
+    save(); refreshDay(); return;
+  }
+  if(el.dataset.act==='qty'){
+    setQ(ui.date,el.dataset.c,el.dataset.s,el.value===''?null:+el.value);
+    refreshDay(); return;
+  }
+  if(el.dataset.act==='dcell'){
+    setQ(el.dataset.d,ui.detail,el.dataset.s,el.value===''?null:+el.value);
+    const t=dayLiters(el.dataset.d,ui.detail); $('#dt_'+el.dataset.d).innerHTML='<b>'+(t?fmtL(t):'')+'</b>';
+    $('#dcards').innerHTML=cardsHTML(ui.detail);
+  }
+});
+document.addEventListener('input', e=>{
+  if(e.target.id==='d_word'||e.target.id==='d_code'||e.target.id==='d_ck'){ checkDel(); return; }
+  if(e.target.id==='q'){ ui.q=e.target.value; const pos=e.target.selectionStart; render(); const q=$('#q'); q.focus(); q.setSelectionRange(pos,pos); }
+});
+
+function saveCust(id){
+  const name=$('#f_name').value.trim(); if(!name){ toast('Name is required'); return; }
+  if($('#f_pr').checked && $('#f_price').value===''){ toast('Enter the personal rate, or switch it off'); return; }
+  const autoFrom=$('#f_autofrom').value||today(), old=id?getCust(id):null;
+  const keepAuto=!!(old && old.auto && old.autoFrom===autoFrom);
+  const obj={name, phone:$('#f_phone').value.trim(), address:$('#f_addr').value.trim(),
+    mq:Math.max(0,+$('#f_mq').value||0), eq:Math.max(0,+$('#f_eq').value||0),
+    price:($('#f_pr').checked && $('#f_price').value!=='')?+$('#f_price').value:null,
+    auto:$('#f_auto').checked, autoFrom, milk:$('#f_milk')?$('#f_milk').value:((old&&old.milk)||'cow'),
+    pauseFrom:$('#f_pf').value||'', pauseTo:$('#f_pt').value||'',
+    active:$('#f_active').value==='1'};
+  let cust;
+  if(old){ cust=old; Object.assign(cust,obj); } else { cust=Object.assign({id:uid()},obj); S.customers.push(cust); }
+  if(!(obj.auto && keepAuto)) delete S.autoState[cust.id];        // turned on, or start date changed: begin again from the start date
+  autoFillAll(); save(); $('#modal').innerHTML=''; render();
+  toast(obj.auto ? 'Saved. Auto entry is ON 🔁' : 'Saved');
+}
+
+/* ========= Delete ALL data (multi-step) ========= */
+let delCode='';
+function delForm(){
+  delCode=String(Math.floor(1000+Math.random()*9000));
+  $('#modal').innerHTML=`<div class="modalbg" data-act="closebg"><div class="modal">
+    <h3 class="bad">⚠ Delete ALL data</h3>
+    <p class="muted">This will permanently erase <b>${S.customers.length}</b> customers, all milk entries and <b>${S.payments.length}</b> payments. It cannot be undone.</p>
+    <button class="ghost" data-act="export" style="width:100%">Step 1 – Download a backup first</button>
+    <label style="display:flex;gap:8px;align-items:flex-start;color:var(--ink)"><input type="checkbox" id="d_ck" style="width:22px;height:22px;flex:none"><span>Step 2 – I understand that all my data will be deleted permanently.</span></label>
+    <label>Step 3 – Type the word <b>DELETE</b></label>
+    <input id="d_word" autocomplete="off" autocapitalize="characters" placeholder="DELETE">
+    <label>Step 4 – Type this code: <b style="font-size:20px;letter-spacing:3px;color:var(--bad)">${delCode}</b></label>
+    <input id="d_code" inputmode="numeric" autocomplete="off" placeholder="Enter the code">
+    <div class="row" style="margin-top:14px"><button class="ghost grow" data-act="closemodal">Cancel</button>
+      <button class="danger grow" id="d_btn" data-act="doreset" disabled style="opacity:.5">Delete everything</button></div>
+  </div></div>`;
+}
+function delOk(){ return !!$('#d_ck') && $('#d_ck').checked && $('#d_word').value.trim()==='DELETE' && $('#d_code').value.trim()===delCode; }
+function checkDel(){ const b=$('#d_btn'); if(!b) return; const ok=delOk(); b.disabled=!ok; b.style.opacity=ok?1:.5; }
+function doReset(){
+  if(!delOk()){ toast('Complete all steps first'); return; }
+  if(!confirm('FINAL WARNING: all customers, entries and payments will be erased. Delete everything now?')) return;
+  S=defaults(); save(); ui.detail=null; ui.q=''; $('#modal').innerHTML=''; render(); toast('All data deleted');
+}
+
+/* ========= Drag & drop customer order (touch + mouse) ========= */
+document.addEventListener('pointerdown', e=>{
+  const h=e.target.closest('.grab'); if(!h) return;
+  const card=h.closest('.cust'); const list=card && card.parentElement;
+  if(!list || list.id!=='custlist') return;
+  e.preventDefault();
+  startDrag(e,h,card,list);
+});
+function startDrag(e,h,card,list){
+  const grabY=e.clientY-card.getBoundingClientRect().top;
+  let py=e.clientY, raf=0, active=true;
+  try{ h.setPointerCapture(e.pointerId); }catch(err){}
+  card.classList.add('dragging'); document.body.classList.add('noselect');
+  function place(depth){
+    card.style.transform='none';
+    const nat=card.getBoundingClientRect().top, want=py-grabY;
+    card.style.transform='translateY('+(want-nat)+'px)';
+    if((depth||0)>8) return;
+    const mid=want+card.offsetHeight/2;
+    const prev=card.previousElementSibling, next=card.nextElementSibling;
+    if(prev){ const r=prev.getBoundingClientRect(); if(mid<r.top+r.height/2){ list.insertBefore(prev,card.nextSibling); place((depth||0)+1); return; } }
+    if(next){ const r=next.getBoundingClientRect(); if(mid>r.top+r.height/2){ list.insertBefore(next,card); place((depth||0)+1); return; } }
+  }
+  function tick(){
+    if(!active) return;
+    const vh=window.innerHeight;
+    if(py<110) window.scrollBy(0,-14); else if(py>vh-140) window.scrollBy(0,14);
+    place(0); raf=requestAnimationFrame(tick);
+  }
+  function move(ev){ py=ev.clientY; }
+  function end(){
+    if(!active) return; active=false; cancelAnimationFrame(raf);
+    h.removeEventListener('pointermove',move);
+    h.removeEventListener('pointerup',end); h.removeEventListener('pointercancel',end); h.removeEventListener('lostpointercapture',end);
+    card.style.transform=''; card.classList.remove('dragging'); document.body.classList.remove('noselect');
+    const ids=[...list.querySelectorAll('.cust')].map(x=>x.dataset.c);
+    const map=new Map(S.customers.map(c=>[c.id,c]));
+    const ordered=ids.map(id=>map.get(id)).filter(Boolean);
+    S.customers.forEach(c=>{ if(!ids.includes(c.id)) ordered.push(c); });
+    S.customers=ordered; save();
+    list.querySelectorAll('.cust .seq').forEach((s,i)=>s.textContent=i+1);
+    toast('Order saved');
+  }
+  h.addEventListener('pointermove',move);
+  h.addEventListener('pointerup',end); h.addEventListener('pointercancel',end); h.addEventListener('lostpointercapture',end);
+  tick();
+}
+
+/* ========= Export / Import ========= */
+function download(name,text,type){
+  const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([text],{type})); a.download=name;
+  document.body.appendChild(a); a.click(); a.remove();
+}
+function exportBackup(){
+  download('milkbook-backup-'+today()+'.json', JSON.stringify(S), 'application/json');
+  S.settings.lastBackup=Date.now(); save(); render(); toast('Backup downloaded');
+}
+function importBackup(file){
+  if(!file) return;
+  const r=new FileReader();
+  r.onload=()=>{ try{
+    const d=JSON.parse(r.result); if(!d.customers||!d.entries||!d.payments) throw 0;
+    if(!confirm('This will REPLACE the current data with the backup. Continue?')) return;
+    S=migrate(d); save(); render(); toast('Backup restored');
+  }catch(e){ alert('This is not a valid Milk Book backup file.'); } };
+  r.readAsText(file);
+}
+function exportCSV(){
+  const q=v=>'"'+String(v).replace(/"/g,'""')+'"';
+  let out='Customer,Phone,Litres,Milk amount,Extra items,Billed,Previous pending,Paid,Balance\n';
+  S.customers.forEach(c=>{ const s=statement(c.id,ui.month);
+    out+=[q(c.name),q(c.phone||''),r2(s.liters),r2(s.milk),r2(s.extra),r2(s.bill),r2(s.prevDue),r2(s.paid),r2(s.balance)].join(',')+'\n'; });
+  download('milk-summary-'+ui.month+'.csv',out,'text/csv'); toast('Downloaded');
+}
+
+/* ========= Subscription / licence ========= */
+const LKEY='milkbook_license';           // kept apart from business data, so “Delete all data” or a restore never resets it
+function lload(){ try{ return JSON.parse(localStorage.getItem(LKEY))||{}; }catch(e){ return {}; } }
+function lsave(){ try{ localStorage.setItem(LKEY,JSON.stringify(L)); }catch(e){} }
+let L=lload(), lockSig='', lastSig='', deferredInstall=null;
+const clockWrong = () => Date.now()+2*864e5 < (L.seen||0);
+function nowMs(){ return clockWrong() ? L.seen : Date.now(); }   // blunts winding the phone clock back
+const isLife = exp => exp>='2090-01-01';                        // lifetime keys carry the date 2099-12-31
+function devCode(){                                               // random code that identifies this phone's copy of the app
+  if(!L.dev){
+    const ch='ABCDEFGHJKLMNPQRSTUVWXYZ23456789', a=new Uint8Array(8);
+    if(window.crypto && crypto.getRandomValues) crypto.getRandomValues(a); else for(let i=0;i<8;i++) a[i]=Math.floor(Math.random()*256);
+    L.dev=Array.from(a).map(x=>ch[x%32]).join(''); lsave();
+  }
+  return L.dev;
+}
+const devShow = () => devCode().slice(0,4)+'-'+devCode().slice(4);
+const amtTxt = () => '₹'+Number(VENDOR.amount).toLocaleString('en-IN');
+function touchLic(){
+  const n=Date.now();
+  if(!L.trialStart) L.trialStart=n;
+  if(n>(L.seen||0)) L.seen=n;
+  devCode(); lsave();
+}
+const endOf = exp => { const [y,m,d]=exp.split('-').map(Number); return new Date(y,m-1,d+1).getTime(); };  // valid through the whole expiry day
+function licStatus(){
+  const now=nowMs(), best=(L.license && L.exp)?L.exp:'';
+  if(best){ const e=endOf(best); if(e>now) return {state:'active',life:isLife(best),days:Math.ceil((e-now)/864e5),exp:best}; }
+  if(L.tempUntil && L.tempUntil>now) return {state:'temp',days:0,until:L.tempUntil,exp:''};     // 24h access while the owner checks the payment
+  if(!L.license && !L.awaiting && !L.tempUntil){ const e=(L.trialStart||now)+VENDOR.trialDays*864e5; if(e>now) return {state:'trial',days:Math.ceil((e-now)/864e5),exp:ds(new Date(e-1))}; }
+  return {state:'expired',days:0,exp:best};
+}
+const b64u = {
+  enc: buf => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''),
+  dec: s => { s=s.replace(/-/g,'+').replace(/_/g,'/'); while(s.length%4) s+='='; const bin=atob(s), u=new Uint8Array(bin.length); for(let i=0;i<bin.length;i++) u[i]=bin.charCodeAt(i); return u; }
+};
+async function verifyLicense(str){
+  if(!(window.crypto && crypto.subtle)) throw new Error('nocrypto');
+  const parts=String(str).trim().replace(/\s+/g,'').split('.');
+  if(parts.length!==2) throw new Error('format');
+  const bytes=b64u.dec(parts[0]), sig=b64u.dec(parts[1]);
+  const key=await crypto.subtle.importKey('jwk',VENDOR.publicKey,{name:'ECDSA',namedCurve:'P-256'},false,['verify']);
+  if(!(await crypto.subtle.verify({name:'ECDSA',hash:'SHA-256'},key,sig,bytes))) throw new Error('signature');
+  const p=JSON.parse(new TextDecoder().decode(bytes));
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(p.exp||'')) throw new Error('payload');
+  return p;
+}
+async function activateKey(str){
+  try{
+    const p=await verifyLicense(str);
+    if(p.dev && p.dev!==devCode()) return {ok:false,msg:'This key is for a different phone or browser. Open the app from your home-screen icon and paste the key in Settings → Your licence. If it still fails, send us your device code.'};
+    if(endOf(p.exp)<=nowMs()) return {ok:false,msg:'This key has already expired. Please ask for a new key.'};
+    const cur=licStatus();
+    if(cur.state==='active' && p.exp<=cur.exp) return {ok:false,msg:cur.life?'You already have lifetime access. 🙏':'You are already active until '+nice(cur.exp)+'. This key does not extend it.'};
+    L.license=String(str).trim().replace(/\s+/g,''); L.exp=p.exp; L.who=p.who||''; L.awaiting=false; L.tempUntil=0; lsave();
+    return {ok:true,msg:isLife(p.exp)?'✅ Unlocked for life. Thank you! 🙏':'✅ Active until '+nice(p.exp)};
+  }catch(e){
+    if(e && e.message==='nocrypto') return {ok:false,msg:'Please open the app using its https:// link to activate.'};
+    return {ok:false,msg:'This key is not valid. Please paste the whole key exactly as you received it.'};
+  }
+}
+async function doActivate(){
+  const v=(($('#lk_in')||{}).value||'')||(($('#lk_in2')||{}).value||'');
+  if(!v.trim()){ toast('Paste your key first'); return; }
+  const r=await activateKey(v); toast(r.msg);
+  if(r.ok){ lockSig=''; lastSig=''; licTick(); }
+}
+async function bootLicense(){
+  if(location.hash.indexOf('#key=')===0){
+    const k=decodeURIComponent(location.hash.slice(5));
+    try{ history.replaceState(null,'',location.pathname+location.search); }catch(e){}
+    const r=await activateKey(k); toast(r.msg);
+  }
+  if(L.license){            // re-check the saved key so a hand-edited expiry date or a key copied from another phone does not work
+    try{
+      const p=await verifyLicense(L.license);
+      if(p.dev && p.dev!==devCode()){ L.license=''; L.exp=''; lsave(); }
+      else if(p.exp!==L.exp){ L.exp=p.exp; lsave(); }
+    }catch(e){ if(!(e && e.message==='nocrypto')){ L.license=''; L.exp=''; lsave(); } }
+  }
+  lockSig=''; lastSig=''; licTick();
+}
+function licTick(){
+  touchLic();
+  const ch=autoFillAll();                                   // new day or evening time reached: add the usual milk
+  const st=licStatus(), sig=st.state+':'+st.days;
+  const typing=document.activeElement && /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName);
+  if(sig!==lastSig || (ch && !typing)){ lastSig=sig; render(); }
+}
+function paymentMsg(){
+  const lp=L.lastPay||{};
+  return 'Payment done ✅\nApp: '+VENDOR.appName+'\nShop: '+S.settings.business+'\nAmount: ₹'+(lp.amount||VENDOR.amount)+'\nUPI transaction ID: '+(lp.utr||'')+'\nDevice code: '+devShow()+'\nPlease check and send my activation key 🙏';
+}
+function openWA(text){ if(VENDOR.whatsapp) window.open('https://wa.me/'+VENDOR.whatsapp.replace(/\D/g,'')+'?text='+encodeURIComponent(text),'_blank'); }
+function licWA(){ openWA(L.awaiting && L.lastPay ? paymentMsg() : 'Hello, I need help with '+VENDOR.appName+'.\nShop: '+S.settings.business+'\nDevice code: '+devShow()); }
+const canPay = () => { const st=licStatus(); if(L.awaiting) return false; return st.state==='trial' || st.state==='expired' || (st.state==='active' && !st.life && st.days<=5); };
+function payBlock(id){
+  return `<div class="payinfo">
+    <p style="text-align:center;font-size:17px;margin-bottom:0"><b>${esc(VENDOR.price)}</b></p>
+    <p style="text-align:center" class="small">Pay once and use it for life. No monthly fees.</p>
+    ${VENDOR.qr?`<div style="text-align:center;margin:8px 0"><img src="${esc(VENDOR.qr)}" alt="Scan to pay" onerror="this.parentNode.style.display='none'" style="max-width:250px;width:100%;border-radius:12px;border:1px solid #f5d78e;background:#fff"></div>`:''}
+    ${VENDOR.upi?`<p style="text-align:center;margin:2px 0 8px">UPI ID: <b>${esc(VENDOR.upi)}</b></p>`:''}
+    <p>1️⃣ Scan the QR with any UPI app (PhonePe, GPay, Paytm) and pay <b>${amtTxt()}</b>.</p>
+    <p>2️⃣ Type the 12-digit <b>UPI transaction ID</b> shown after payment.</p>
+    <input id="${id}" inputmode="numeric" maxlength="14" autocomplete="off" placeholder="12-digit transaction ID" style="margin:6px 0">
+    <p>3️⃣ Tap <b>I have paid</b>. The app stays open for <b>24 hours</b> while we check your payment. Then we send a <b>key link on WhatsApp</b>. Tap it and the app is yours for life.</p>
+    <button data-act="paid" data-i="${id}" style="width:100%">✔ I have paid ${amtTxt()}</button>
+    <p class="small" style="text-align:center;margin:8px 0 0">Your device code: <b>${devShow()}</b></p>
+  </div>`;
+}
+function doPaid(id){
+  if(!canPay()) return;
+  const u=((($('#'+id))||{}).value||'').replace(/\D/g,'');
+  if(u.length!==12){ toast('Enter the 12-digit UPI transaction ID from your payment screen'); return; }
+  L.utrs=L.utrs||[];
+  if(L.utrs.includes(u)){ toast('This transaction ID was already used'); return; }
+  const st=licStatus();
+  const base=(st.state==='expired') ? nowMs() : endOf(st.exp);       // an unfinished trial / running plan is not cut short
+  L.tempUntil=base+24*36e5; L.awaiting=true;
+  L.utrs.push(u); L.lastPay={utr:u,at:Date.now(),amount:VENDOR.amount}; lsave();
+  toast('✅ Thank you! The app is open for 24 hours while we check your payment.');
+  lockSig=''; lastSig=''; licTick();
+  openWA(paymentMsg());
+}
+function renderLock(){
+  const st=licStatus(), box=$('#lock');
+  if(st.state!=='expired'){ box.style.display='none'; box.innerHTML=''; document.body.style.overflow=''; lockSig=''; return; }
+  const sig='expired'+(L.awaiting?'w':'');
+  if(lockSig===sig) return;
+  lockSig=sig;
+  const wait=!!L.awaiting, wasTrial=!L.license && !L.awaiting && !L.tempUntil;
+  box.style.display='block'; document.body.style.overflow='hidden';
+  const waitHTML=`<div class="payinfo"><p style="text-align:center;font-size:16px"><b>⏳ Payment being checked</b></p>
+    <p>We have not confirmed your payment yet${L.lastPay?' (transaction ID <b>'+esc(L.lastPay.utr)+'</b>)':''}.</p>
+    <p>Please message us on WhatsApp. Once confirmed you will get a <b>key link</b>. Tap it and the app is unlocked for life.</p>
+    <p class="small" style="text-align:center;margin:8px 0 0">Your device code: <b>${devShow()}</b></p></div>`;
+  box.innerHTML=`<div class="box">
+    <div style="font-size:46px;text-align:center">🥛</div>
+    <h2 style="text-align:center">${wait?'Waiting for payment confirmation':wasTrial?'Your free trial has ended':'Your licence has ended'}</h2>
+    <p class="muted" style="text-align:center">Your customers, entries and bills are safe on this phone.${wait?'':' Buy the app to continue.'}</p>
+    ${clockWrong()?'<p class="bad small" style="text-align:center"><b>Your phone’s date looks wrong</b> (earlier than last time). Please set the correct date and time.</p>':''}
+    ${wait?waitHTML:payBlock('pay_lock')}
+    ${VENDOR.whatsapp?'<button class="wa" style="width:100%" data-act="lic_wa">'+(wait?'💬 Message us on WhatsApp':'💬 Need help? WhatsApp us')+'</button>':''}
+    <details style="margin-top:12px" ${wait?'open':''}><summary class="muted" style="cursor:pointer">${wait?'Got your key? Paste it here':'Have an activation key?'}</summary>
+      <textarea id="lk_in" rows="3" placeholder="Paste your activation key" style="margin-top:8px"></textarea>
+      <button data-act="activate" style="width:100%;margin-top:8px">Activate key</button></details>
+    <button class="ghost" data-act="export" style="width:100%;margin-top:10px">⬇ Download my data backup</button>
+  </div>`;
+}
+function licBanner(){
+  const st=licStatus(); let h='';
+  if(st.state==='temp'){
+    const t=new Date(st.until).toLocaleString('en-IN',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'});
+    h+=`<div class="card warnbox"><div class="small">⏳ <b>Payment being checked.</b> The app is open till <b>${t}</b>. You will get a key link on WhatsApp. Tap it to unlock the app for life.</div>${VENDOR.whatsapp?'<button class="wa sm" style="margin-top:8px" data-act="lic_wa">💬 Message on WhatsApp</button>':''}</div>`;
+  }
+  else if(L.awaiting && st.state==='active') h+=`<div class="card warnbox"><span class="small">⏳ Your payment is being checked. Your key link will come on WhatsApp.</span></div>`;
+  else if(st.state==='trial') h+=`<div class="card warnbox row between"><span class="small">🎁 Free trial: <b>${st.days} day${st.days===1?'':'s'}</b> left</span><button class="sm" data-act="gosub">Buy ${amtTxt()}</button></div>`;
+  else if(st.state==='active' && !st.life && st.days<=5) h+=`<div class="card warnbox row between"><span class="small">⏰ Licence ends in <b>${st.days} day${st.days===1?'':'s'}</b> (${nice(st.exp)})</span><button class="sm" data-act="gosub">Renew</button></div>`;
+  if(deferredInstall && !isStandalone() && ui.tab==='today') h+=`<div class="card install row between"><span class="small">📲 Install Milk Book on your phone</span><button class="sm" data-act="installapp">Install</button></div>`;
+  return h;
+}
+function subCard(){
+  const st=licStatus(), life=(st.state==='active' && st.life); let status, body='';
+  if(life) status=`<span class="badge ok">✅ Lifetime licence</span>${L.who?'<div class="muted small" style="margin-top:4px">Licensed to '+esc(L.who)+'</div>':''}`;
+  else if(st.state==='active') status=`<span class="badge ok">✅ Active</span> until <b>${nice(st.exp)}</b> (${st.days} day${st.days===1?'':'s'} left)${L.who?'<div class="muted small" style="margin-top:4px">Licensed to '+esc(L.who)+'</div>':''}`;
+  else if(st.state==='temp') status=`<span class="badge pause">⏳ Checking payment</span> open till <b>${new Date(st.until).toLocaleString('en-IN',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'})}</b>`;
+  else if(st.state==='trial') status=`<span class="badge pause">🎁 Free trial</span> ends <b>${nice(st.exp)}</b> (${st.days} day${st.days===1?'':'s'} left)`;
+  else status='<span class="badge due">Not unlocked</span>';
+  if(life) body='<p class="muted small" style="margin:6px 0 0">Thank you for buying Milk Book 🙏 You can use it for life. Changed your phone? Install the app on the new phone and WhatsApp us its device code. We will send a key for the new phone.</p>';
+  else body=(canPay()?payBlock('pay_set'):(L.awaiting?'<p class="muted small">We are checking your payment. Your key link will come on WhatsApp.</p>':'<p class="muted small">Renewal opens 5 days before your licence ends.</p>'))+
+    (VENDOR.whatsapp?'<button class="wa" style="width:100%;margin-top:8px" data-act="lic_wa">'+(L.awaiting?'💬 Message us on WhatsApp':'💬 Need help? WhatsApp us')+'</button>':'')+
+    `<details style="margin-top:10px" ${L.awaiting?'open':''}><summary class="muted" style="cursor:pointer">${L.awaiting?'Got your key? Paste it here':'Have an activation key?'}</summary>
+      <textarea id="lk_in2" rows="3" placeholder="Paste the key you received" style="margin-top:8px"></textarea>
+      <button data-act="activate" style="width:100%;margin-top:8px">Activate key</button></details>`;
+  return installCard()+`<div class="card"><h3>⭐ Your licence</h3>
+    <p style="margin:8px 0">${status}</p>${body}
+    <p class="muted small" style="margin:10px 0 0">Device code: <b>${devShow()}</b></p></div>`;
+}
+
+/* ========= Install as an app ========= */
+const isStandalone = () => (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone===true;
+const isIOS = () => /iphone|ipad|ipod/i.test(navigator.userAgent||'');
+function installCard(){
+  if(isStandalone()) return '';
+  let body;
+  if(deferredInstall) body='<button data-act="installapp" style="width:100%">📲 Install Milk Book on this phone</button>';
+  else if(isIOS()) body='<p class="muted small" style="margin:0">On iPhone: open this page in <b>Safari</b>, tap the <b>Share</b> button, then <b>Add to Home Screen</b>.</p>';
+  else body='<p class="muted small" style="margin:0">In <b>Chrome</b>, tap the <b>⋮ menu</b> and choose <b>Install app</b> (or <b>Add to Home screen</b>).</p>';
+  return `<div class="card install"><h3>📲 Install as an app</h3><p class="muted small" style="margin:4px 0 8px">Opens from your home screen like a normal app and works without internet.</p>${body}</div>`;
+}
+async function doInstall(){
+  if(!deferredInstall) return;
+  deferredInstall.prompt();
+  try{ await deferredInstall.userChoice; }catch(e){}
+  deferredInstall=null; render();
+}
+window.addEventListener('beforeinstallprompt', e=>{
+  e.preventDefault(); deferredInstall=e;
+  const a=document.activeElement; if(!a || (a.tagName!=='INPUT' && a.tagName!=='TEXTAREA')) render();
+});
+window.addEventListener('appinstalled', ()=>{ deferredInstall=null; render(); toast('App installed ✔'); });
+document.addEventListener('visibilitychange', ()=>{ if(!document.hidden) licTick(); });
+setInterval(licTick, 60000);
+window.addEventListener('hashchange', ()=>{ if(location.hash.indexOf('#key=')===0) bootLicense(); });  // link tapped while the app is already open
+
+/* ========= Start ========= */
+licTick();          // first render
+bootLicense();      // activates a key from a link (#key=…) and re-checks the saved key
+if('serviceWorker' in navigator && /^https?:$/.test(location.protocol)){
+  window.addEventListener('load', ()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+}
+</script>
+</body>
+</html>
